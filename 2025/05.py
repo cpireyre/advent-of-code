@@ -1,4 +1,4 @@
-from utils import merge_intervals
+from aoc import merge_intervals
 xs, I = [], []
 for L in open(0).read().split():
     if L.isdigit(): I.append(int(L))

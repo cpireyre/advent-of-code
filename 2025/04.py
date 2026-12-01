@@ -1,4 +1,4 @@
-from utils import extract, mooren
+from aoc import extract, mooren
 p1, p2, G = 0, 0, open(0).read().split()
 P = extract(G, lambda u: u == '@')
 adj = lambda u: sum(G[r][c]=='@'
