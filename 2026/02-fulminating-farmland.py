@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 distance = [
         [6, 1, 2, 3, 4, 5], # from red
         [5, 6, 1, 2, 3, 4], # from orange
@@ -7,13 +9,9 @@ distance = [
         [1, 2, 3, 4, 5, 6] # from violet
         ]
 
-
 def walk(p):
-    position = res = 0
-    for next in map("roygbv".index, p):
-        res += distance[position][next]
-        position = next
-    return res
+    return sum(distance[u][v] for u,v
+               in pairwise(map("roygbv".index, 'r'+p)))
 
 def rearrange(p):
     comp = {'r':6,'o':1,'y':2,'g':3,'b':4,'v':5}.get
