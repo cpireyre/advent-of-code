@@ -7,12 +7,10 @@ distance = [
         [1, 2, 3, 4, 5, 6] # from violet
         ]
 
-chart = {'r':0,'o':1,'y':2,'g':3,'b':4,'v':5}
 
 def walk(p):
     position = res = 0
-    for c in p:
-        next = chart[c]
+    for next in map("roygbv".index, p):
         res += distance[position][next]
         position = next
     return res
