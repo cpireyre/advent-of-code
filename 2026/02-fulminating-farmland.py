@@ -19,5 +19,5 @@ def rearrange(p):
 
 p2 = lambda p: walk(rearrange(p))
 
-input = open(0).read()
+input = open(0).read().strip()
 print(walk(input), p2(input))
