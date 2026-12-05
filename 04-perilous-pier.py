@@ -1,10 +1,9 @@
-from itertools import zip_longest
+from itertools import batched,zip_longest
+diff = lambda g: len({*g} - {'?'})
 def f(xs):
     for n in range(1,len(xs)+1):
-        q,r = divmod(len(xs),n)
-        batched = [xs[i*n:(i+1)*n] for i in range(q + (r >= 1))]
-        columns = zip_longest(*batched,fillvalue='?')
-        diff = lambda g: len(set(g) - set('?'))
+        # Alternatively: columns = [xs[i::n] for i in range(n)]
+        columns = zip_longest(*batched(xs,n),fillvalue='?')
         if all(d <= 1 for d in map(diff,columns)): return n
 
 stdin = open(0).read()
