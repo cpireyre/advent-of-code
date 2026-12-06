@@ -3,7 +3,7 @@ from itertools import product
 from collections import defaultdict,deque
 G = defaultdict(set)
 for L in open(0).read().splitlines():
-    u,*vs = map(int,L.replace("-",",").split(','))
+    u,*vs = eval(L.replace("-",","))
     G[u] |= {*vs}
     for v in vs: G[v] |= {u}
 # pprint(G)
@@ -20,8 +20,8 @@ def shortest_paths(start):
         dist += 1
         Q = K
     return dist
-# p1 = sorted(G.keys(), key=shortest_paths)
-# print(p1[0])
+p1 = sorted(G.keys(), key=shortest_paths)
+print(p1[0])
 
 # p2 = 7
 # L1,L2,L3 = (11,20),(10,22),(12,20)
