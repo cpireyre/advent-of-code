@@ -1,30 +1,27 @@
 from z3 import *
-L = open(0).read().splitlines()
-S = Solver()
 
-for l in L:
+# eval() plus z3
+# Importantly, make sure to
+# Real() instead of Int()
+
+S = Solver()
+for l in open(0).read().splitlines():
     loc,_,*xs = l.split(' ')
     if xs[0] == 'at':
-        A = eval(xs[1])
-        S.add(Real(loc + "_x") == A[0])
-        S.add(Real(loc + "_y") == A[1])
+        x,y = eval(xs[1])
+        S.add(Real(loc+"x") == x)
+        S.add(Real(loc+"y") == y)
     if xs[0] == 'between':
         A,B = xs[1],xs[3]
-        S.add(2 * Real(loc + "_x") == Real(A + "_x") + Real(B + "_x"))
-        S.add(2 * Real(loc + "_y") == Real(A + "_y") + Real(B + "_y"))
+        S.add(2*Real(loc+"x") == Real(A+"x")+Real(B+"x"))
+        S.add(2*Real(loc+"y") == Real(A+"y")+Real(B+"y"))
     if xs[1] == 'from':
-        x,y = eval(xs[0])
-        Ax,Ay = Real(xs[2] + "_x"),Real(xs[2] + "_y")
-        S.add(Real(loc + "_x") == x + Ax)
-        S.add(Real(loc + "_y") == y + Ay)
+        x,y   = eval(xs[0])
+        Ax,Ay = Real(xs[2]+"x"),Real(xs[2]+"y")
+        S.add(Real(loc+"x") == x+Ax)
+        S.add(Real(loc+"y") == y+Ay)
 
-if S.check() == sat:
-    m = S.model()
-    shovel_x = m.evaluate(Real("SHOVEL_x"))
-    shovel_y = m.evaluate(Real("SHOVEL_y"))
-    print((shovel_x,shovel_y))
-    x_x = m.evaluate(Real("X_x"))
-    x_y = m.evaluate(Real("X_y"))
-    print((x_x,x_y))
-else:
-    print(S)
+assert(S.check() == sat); m = S.model()
+p1 = m.evaluate(Real("SHOVELx")),m.evaluate(Real("SHOVELy"))
+p2 = m.evaluate(Real("Xx")),     m.evaluate(Real("Xy"))
+print(p1,p2)
