@@ -1,52 +1,29 @@
-from pprint import pprint
-from itertools import product
+from itertools import combinations, product
 from collections import defaultdict,deque
 G = defaultdict(set)
 for L in open(0).read().splitlines():
     u,*vs = eval(L.replace("-",","))
-    G[u] |= {*vs}
-    for v in vs: G[v] |= {u}
-# pprint(G)
-def shortest_paths(start):
-    S = {start}
-    Q = deque([start])
+    for v in vs: G[u].add(v); G[v].add(u)
+
+W = {*G.keys()}
+print(len(W))
+def shortest_paths(start,end):
+    S,Q,K = {start},deque([start]),deque()
     dist = 0
-    while S != {*G.keys()}:
-        K = deque()
+    while not S >= end:
         while Q:
             u = Q.popleft()
-            for v in G[u]:
-                if v not in S: S.add(v); K.append(v)
+            K += G[u] - S; S |= G[u]
         dist += 1
-        Q = K
+        K,Q = Q,K
     return dist
-p1 = sorted(G.keys(), key=shortest_paths)
-print(p1[0])
+p1 = min(G.keys(), key=lambda u: shortest_paths(u,W))
+# corners = [p for p in G if len(G[p]) < 3]
+# for u,v in combinations(corners + [p1,2026], 2):
+#     dist = shortest_paths(u,{v})
+#     print(u,v,dist)
 
-# p2 = 7
-# L1,L2,L3 = (11,20),(10,22),(12,20)
-p2 = 2026
-L1,L2,L3 = (47,30),(29,59),(56,35)
-
-Q = deque([p2])
-d = d1 = d2 = d3 = 0
-S = {p2}
-while not {1,2,3} <= S:
-    K = deque()
-    d += 1
-    while Q:
-        u = Q.popleft()
-        for v in G[u]:
-            if v not in S: S.add(v); K.append(v)
-            if v == 1: d1 = d
-            if v == 2: d2 = d
-            if v == 3: d3 = d
-    Q = K
-
-print(d1,d2,d3)
-
-manhattan = lambda A,B: abs(A[0] - B[0]) + abs(A[1] - B[1])
-# for me
-for u in product(range(100),range(100)):
-    if manhattan(L1,u) == d1 and manhattan(L2,u) == d2 and manhattan(L3,u) == d3:
-        print(u)
+L = [(47,30),(29,59),(56,35)]
+manhattan = lambda u,v: abs(u[0] - v[0]) + abs(u[1] - v[1])
+D = [shortest_paths(2026,{u}) for u in [1,2,3]]
+print(D)
