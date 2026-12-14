@@ -1,4 +1,4 @@
-package aoc
+package aoc_2021_01
 
 import "core:fmt"
 import "core:math"
