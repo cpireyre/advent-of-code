@@ -1,67 +1,54 @@
 package aoc_2021_03
 
 import "core:fmt"
-import "core:math/bits"
 import "core:os"
 import "core:strings"
 import "core:strconv"
-import ba "core:container/bit_array"
 
 main :: proc() {
-  data, _ := os.read_entire_file(os.args[1], context.allocator)
-  lines   := strings.split_lines(string(data))
+  context.allocator = context.temp_allocator
+  defer free_all(context.allocator)
+  data := os.read_entire_file(os.args[1], context.allocator) or_else panic("read")
 
-  size : uint = len(lines[0])
+  size : uint
   xs   : [dynamic]int
-
-  for line in lines {
-    x, _ := strconv.parse_int(line, 2)
+  it := string(data)
+  for line in strings.split_lines_iterator(&it) {
+    x := strconv.parse_int(line, 2) or_else panic("strconv")
     append(&xs, x)
+    size = len(line)
   }
 
-  gamma, epsilon := 0, 0
+  G := 0
+  for k in 0..< size do G = G << 1 | mcb(xs[:], size, k)
+  E := G ~ (1 << size - 1)
+  fmt.println(G, E, G * E)
+  ys, zs := xs[:], xs[:]
   for k in 0..< size {
-    b      := mcb(xs[:], size, k)
-    gamma   = (gamma   << 1) | b
-    epsilon = (epsilon << 1) | (~b & 1)
+    if len(ys) > 1 do ys = criterion(ys, size, k, true)
+    if len(zs) > 1 do zs = criterion(zs, size, k, false)
+    if len(ys) | len(zs) == 1 do break
   }
-  fmt.println(gamma, epsilon, gamma * epsilon)
-  ys := xs[:]
-  zs := xs[:]
-  for k in 0..< size {
-    if len(ys) > 1 {
-      ys = criterion(ys[:], size, k, true)
-    }
-    if len(zs) > 1 {
-      zs = criterion(zs[:], size, k, false)
-    }
-    if len(zs) == 1 && len(ys) == 1 {
-      fmt.println(ys[0], zs[0], ys[0] * zs[0])
-    }
-  }
+  fmt.println(ys[0], zs[0], ys[0] * zs[0])
 }
 
-mcb :: proc(xs : []int, size, rank: uint) -> int {
+mcb :: proc(xs: []int, size, rank: uint) -> int {
   count  := 0
-  for x in xs {
-    count += left_bit(x, size, rank)
-  }
+  for x in xs do count += left_bit(x, size, rank)
   return int(2 * count >= len(xs))
 }
 
-left_bit :: proc(n : int, size, rank : uint) -> int {
+left_bit :: proc(n: int, size, rank: uint) -> int {
   rshift : uint = size - rank - 1
   return (n >> rshift) & 1
 }
 
-criterion :: proc(xs : []int, size, rank: uint, crit: bool) -> []int {
-  res : [dynamic]int
+criterion :: proc(xs: []int, size, rank: uint, crit: bool) -> []int {
+  res := make([dynamic]int, 0, len(xs))
   b   := mcb(xs, size, rank)
   for x in xs {
     match := left_bit(x, size, rank) == b
-    if match == crit {
-      append(&res, x)
-    }
+    if match == crit do append(&res, x)
   }
   return res[:]
 }
